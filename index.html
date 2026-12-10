@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platzbelegung – Mooskirchen / Söding / St. Johann</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f294a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --navy: #0f294a;
+      --fix: #16a34a;
+      --fix-bg: #dcfce7;
+      --cancel: #dc2626;
+      --cancel-bg: #fee2e2;
+      --info-bg: #dbeafe;
+      --warn-bg: #fef3c7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 56px;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--navy) 0%, #143d29 100%);
+      color: #fff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(15, 41, 74, 0.22);
+      border-bottom: 3px solid var(--fix);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .logo-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 10px;
+      padding: 2px;
+      border: 2px solid #4ade80;
+      flex-shrink: 0;
+    }
+    .brand span.sub {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: #cbd5e1;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 41, 74, 0.06);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+
+    .status-banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .status-banner.err {
+      display: block;
+      background: var(--cancel-bg);
+      border: 1px solid var(--cancel);
+      color: #7f1d1d;
+    }
+    .status-banner.ok {
+      display: block;
+      background: var(--fix-bg);
+      border: 1px solid var(--fix);
+      color: #14532d;
+    }
+    .status-banner.warn {
+      display: block;
+      background: var(--warn-bg);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+    }
+    .conflict-list {
+      margin: 6px 0 0 18px;
+      padding: 0;
+      font-size: 0.82rem;
+    }
+
+    .login-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+    }
+    .login-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .login-row select,
+    .login-row input {
+      width: auto;
+      min-width: 170px;
+      flex: 1;
+    }
+    .logged-in-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .series-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .dow-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .dow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dow-pill input {
+      width: auto;
+      margin: 0;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pitch-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pitch-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .pitch-chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .team-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .team-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.25);
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .week-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+    .week-strip {
+      display: grid;
+      grid-template-columns: 34px repeat(7, 1fr);
+      gap: 4px;
+      align-items: stretch;
+    }
+    .kw-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .day-col {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 3px;
+      min-height: 86px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .day-col.selected {
+      background: #0f294a;
+      color: #fff;
+      border-color: #0f294a;
+    }
+    .day-col.today:not(.selected) {
+      border: 2px solid var(--primary);
+    }
+    .day-dow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+    .day-num {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .mini-event-bar {
+      width: 100%;
+      border-radius: 4px;
+      padding: 1px 3px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .timeline-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      margin-top: 12px;
+    }
+    .hour-row {
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      border-top: 1px solid #e2e8f0;
+      min-height: 44px;
+    }
+    .hour-row:first-child { border-top: none; }
+    .hour-label {
+      padding: 4px 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #f8fafc;
+      border-right: 1px solid #e2e8f0;
+      text-align: right;
+    }
+    .hour-slot {
+      padding: 4px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .time-block {
+      border-radius: 7px;
+      padding: 4px 8px;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.14);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .time-block.match-block {
+      border: 2px solid #fef08a;
+    }
+
+    .pitch-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .pitch-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .pitch-box-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .pitch-box-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .slot-line {
+      font-size: 0.8rem;
+      padding: 4px 0;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge.match { background: var(--cancel-bg); color: #991b1b; }
+    .badge.training { background: var(--fix-bg); color: #166534; }
+    .badge.pitch { background: var(--info-bg); color: var(--navy); }
+    .badge.creator { background: #f1f5f9; color: var(--navy); border: 1px solid var(--border); }
+    .badge.team-colored { color: #fff; }
+
+    .booking-item {
+      border: 1px solid var(--border);
+      border-left-width: 6px;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .booking-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .booking-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+    .booking-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .rules-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+    .lock-notice {
+      background: var(--warn-bg);
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .week-strip { grid-template-columns: 26px repeat(7, 1fr); gap: 2px; }
+      .day-col { min-height: 76px; padding: 4px 1px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <img src="NZ MKT Logo.jpg" alt="Vereinslogo" class="logo-img" />
+      <div>
+        Platzbelegung & Trainingsplan
+        <span class="sub">Mooskirchen · Söding · Trainingsplätze · St. Johann</span>
+      </div>
+    </div>
+    <button class="btn btn-sm" onclick="syncBookings(true)">🔄 Aktualisieren</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <div id="feedbackBanner" class="status-banner"></div>
+
+  <div id="authCard" class="card login-box"></div>
+
+  <div class="card">
+    <h3 style="margin-top:0; color:var(--navy);">➕ Training oder Spiel eintragen (Einzeltermin oder Serie)</h3>
+
+    <div class="rules-box">
+      <strong>Platzregeln:</strong>
+      <strong>Hauptplätze (Mooskirchen & Söding):</strong> Training nur für <strong>KM 1 & KM2</strong>; Spiele brauchen mind. <strong>30 Min. Abstand</strong> zu anderen Spielen & Trainings.
+      <strong>Trainingsplätze (Platz 1, Platz 2, St. Johann):</strong> Training für alle Teams (max. <strong>3 Mannschaften gleichzeitig</strong>, außer ±30 Min. bei Spielen); Spiele ohne Überschneidung + <strong>30 Min. Puffer</strong>.
+    </div>
+
+    <div id="formLockNotice" class="lock-notice" style="display:none;">
+      🔒 Bitte oben mit deinem <strong>Trainer-Passwort</strong> anmelden, um Trainings oder Spiele für deine Mannschaft einzutragen.
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label class="field-label" for="pitchSelect">Sportplatz</label>
+        <select id="pitchSelect" onchange="renderDayViews()">
+          <option value="Hauptplatz Mooskirchen">Hauptplatz Mooskirchen</option>
+          <option value="Hauptplatz Söding">Hauptplatz Söding</option>
+          <option value="Trainingsplatz 1">Trainingsplatz 1</option>
+          <option value="Trainingsplatz 2">Trainingsplatz 2</option>
+          <option value="Trainingsplatz St. Johann">Trainingsplatz St. Johann</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="typeSelect">Art</label>
+        <select id="typeSelect">
+          <option value="training">🏃 Training</option>
+          <option value="match">⚽ Spiel / Match</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="teamSelect">Mannschaft</label>
+        <select id="teamSelect"></select>
+      </div>
+
+      <div>
+        <label class="field-label" for="dateInput">Startdatum</label>
+        <input type="date" id="dateInput" onchange="onDateInputChange(this.value)" />
+      </div>
+
+      <div>
+        <label class="field-label" for="startInput">Von (Uhrzeit)</label>
+        <input type="time" id="startInput" value="17:00" />
+      </div>
+
+      <div>
+        <label class="field-label" for="endInput">Bis (Uhrzeit)</label>
+        <input type="time" id="endInput" value="18:30" />
+      </div>
+
+      <div class="full">
+        <label class="field-label" for="noteInput">Notiz / Gegner (optional)</label>
+        <input type="text" id="noteInput" placeholder="z. B. Meisterschaft vs. ... oder halber Platz" />
+      </div>
+    </div>
+
+    <div class="series-box">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <strong style="font-size:0.86rem; color:var(--navy);">🔁 Serientermin-Generator (Wöchentliche Wiederholung)</strong>
+        <label style="font-size:0.82rem; font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+          Anzahl Wochen:
+          <input type="number" id="repeatWeeksInput" min="1" max="52" value="1" style="width:76px; padding:5px 8px;" />
+        </label>
+      </div>
+      <div class="field-label" style="margin-top:6px;">
+        Wochentage (wenn ab 2 Wochen wiederholt wird – falls keiner angehakt ist, wird der Wochentag des Startdatums verwendet):
+      </div>
+      <div class="dow-checks" id="dowChecks">
+        <label class="dow-pill"><input type="checkbox" value="1" /> Mo</label>
+        <label class="dow-pill"><input type="checkbox" value="2" /> Di</label>
+        <label class="dow-pill"><input type="checkbox" value="3" /> Mi</label>
+        <label class="dow-pill"><input type="checkbox" value="4" /> Do</label>
+        <label class="dow-pill"><input type="checkbox" value="5" /> Fr</label>
+        <label class="dow-pill"><input type="checkbox" value="6" /> Sa</label>
+        <label class="dow-pill"><input type="checkbox" value="0" /> So</label>
+      </div>
+    </div>
+
+    <button id="saveBookingBtn" class="btn btn-primary" onclick="saveBooking()">✅ Belegung prüfen & speichern</button>
+  </div>
+
+  <!-- Wochen- & Stunden-Farbplan -->
+  <div class="card">
+    <div class="week-nav">
+      <button class="btn btn-sm" onclick="shiftWeek(-7)">◀ Vorherige Woche</button>
+      <div id="weekTitle" class="week-title">Woche</div>
+      <button class="btn btn-sm" onclick="shiftWeek(7)">Nächste Woche ▶</button>
+    </div>
+
+    <div id="teamLegend" class="team-legend"></div>
+    <div id="weekStrip" class="week-strip"></div>
+
+    <div class="filter-bar" style="margin-top:12px; margin-bottom:6px;">
+      <strong style="font-size:0.9rem; color:var(--navy);">🕒 Zeitplan am <span id="timelineDateLabel"></span></strong>
+      <span style="font-size:0.75rem; color:var(--muted);">Gelber Rand = Spiel (±30 Min. Puffer)</span>
+    </div>
+    <div id="timelineGrid" class="timeline-wrap"></div>
+  </div>
+
+  <!-- Tagesübersicht pro Platz -->
+  <div class="card">
+    <div class="filter-bar">
+      <h3 style="margin:0; color:var(--navy);">🏟️ Platzstatus am gewählten Tag (<span id="overviewDateLabel"></span>)</h3>
+      <span id="syncStatus" style="font-size:0.78rem; color:var(--muted);">Lade...</span>
+    </div>
+    <div id="pitchStatusGrid" class="pitch-status-grid"></div>
+  </div>
+
+  <!-- Buchungsliste -->
+  <div class="card">
+    <div class="filter-bar">
+      <h3 style="margin:0; color:var(--navy);">📋 Eingetragene Trainings & Spiele</h3>
+      <select id="coachFilterSelect" onchange="setFilterCoach(this.value)" style="width:auto; min-width:190px; padding:6px 10px; font-size:0.82rem;">
+        <option value="ALL">Alle Trainer (Ersteller)</option>
+      </select>
+    </div>
+    <div class="pitch-chips" id="pitchFilterChips" style="margin-bottom:12px;"></div>
+    <div id="bookingsList"></div>
+  </div>
+
+</div>
+
+<script>
+  const SUPABASE_URL = "https://thzqwprgrjaerctwlgqz.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_3ki_3p1HgJB4w17NgGVB0Q_4oZe77Si";
+
+  const ADMIN_MASTER_PIN = "9999";
+
+  const TEAM_COLORS = {
+    "KM 1": "#15803d",
+    "KM2": "#065f46",
+    "U18": "#1d4ed8",
+    "U16": "#0369a1",
+    "U15A": "#0f766e",
+    "U15B": "#0d9488",
+    "U14": "#b45309",
+    "U13": "#c2410c",
+    "U12": "#6d28d9",
+    "U11": "#7e22ce",
+    "U10": "#a21caf",
+    "U9": "#be185d",
+    "U8": "#b91c1c",
+    "U7": "#334155"
+  };
+
+  function getTeamColor(team) {
+    return TEAM_COLORS[team] || "#0f294a";
+  }
+
+  const COACH_ACCOUNTS = [
+    { name: "René (U12)", pin: "1234", teams: ["U12"], isAdmin: false },
+    { name: "Trainer KM", pin: "2026", teams: ["KM 1", "KM2"], isAdmin: false },
+    { name: "Trainer U18", pin: "1818", teams: ["U18"], isAdmin: false },
+    { name: "Trainer U16", pin: "1616", teams: ["U16"], isAdmin: false },
+    { name: "Trainer U15A", pin: "1511", teams: ["U15A"], isAdmin: false },
+    { name: "Trainer U15B", pin: "1512", teams: ["U15B"], isAdmin: false },
+    { name: "Trainer U14", pin: "1414", teams: ["U14"], isAdmin: false },
+    { name: "Trainer U13", pin: "1313", teams: ["U13"], isAdmin: false },
+    { name: "Trainer U11", pin: "1111", teams: ["U11"], isAdmin: false },
+    { name: "Trainer U10", pin: "1010", teams: ["U10"], isAdmin: false },
+    { name: "Trainer U9", pin: "0909", teams: ["U9"], isAdmin: false },
+    { name: "Trainer U8", pin: "0808", teams: ["U8"], isAdmin: false },
+    { name: "Trainer U7", pin: "0707", teams: ["U7"], isAdmin: false },
+    { name: "Platzwart / Leitung", pin: ADMIN_MASTER_PIN, teams: ["ALL"], isAdmin: true }
+  ];
+
+  const ALL_TEAMS = Object.keys(TEAM_COLORS);
+
+  const PITCHES = [
+    { name: "Hauptplatz Mooskirchen", isMain: true },
+    { name: "Hauptplatz Söding", isMain: true },
+    { name: "Trainingsplatz 1", isMain: false },
+    { name: "Trainingsplatz 2", isMain: false },
+    { name: "Trainingsplatz St. Johann", isMain: false }
+  ];
+
+  const KM_TEAMS = ["KM 1", "KM2"];
+  const MAX_SIMULTANEOUS_TRAINING = 3;
+  const MATCH_BUFFER_MINUTES = 30;
+
+  let bookings = [];
+  let activeFilterPitch = "ALL";
+  let activeFilterCoach = "ALL";
+  let currentCoach = null;
+  let weekAnchorDate = null;
+
+  function getCreatorName(booking) {
+    const name = (booking.coach_name || booking.created_by_coach || "").trim();
+    return name || "Unbekannt";
+  }
+
+  function parseLocalDate(dateStr) {
+    const [y, m, d] = (dateStr || "").split("-").map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+
+  function formatIsoDate(dt) {
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  }
+
+  function getTodayStr() {
+    return formatIsoDate(new Date());
+  }
+
+  function getISOWeekNumber(dt) {
+    const tmp = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+    const dayNum = tmp.getUTCDay() || 7;
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+    return Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+  }
+
+  function getMondayOfWeek(dt) {
+    const copy = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    const diff = (copy.getDay() + 6) % 7;
+    copy.setDate(copy.getDate() - diff);
+    return copy;
+  }
+
+  function shiftWeek(days) {
+    const currentSelected = document.getElementById("dateInput").value || getTodayStr();
+    const dt = parseLocalDate(currentSelected);
+    dt.setDate(dt.getDate() + days);
+    const nextIso = formatIsoDate(dt);
+    document.getElementById("dateInput").value = nextIso;
+    weekAnchorDate = parseLocalDate(nextIso);
+    renderDayViews();
+  }
+
+  function onDateInputChange(val) {
+    if (val) weekAnchorDate = parseLocalDate(val);
+    renderDayViews();
+  }
+
+  function selectDayFromStrip(isoStr) {
+    document.getElementById("dateInput").value = isoStr;
+    weekAnchorDate = parseLocalDate(isoStr);
+    renderDayViews();
+  }
+
+  function renderTeamLegend() {
+    const el = document.getElementById("teamLegend");
+    el.innerHTML = ALL_TEAMS.map(t => `
+      <span class="team-pill" style="background:${getTeamColor(t)};">${escapeHtml(t)}</span>
+    `).join("");
+  }
+
+  function renderWeekAndTimeline() {
+    const selectedStr = document.getElementById("dateInput").value || getTodayStr();
+    const selectedDt = parseLocalDate(selectedStr);
+    const anchorDt = weekAnchorDate || selectedDt;
+    const monday = getMondayOfWeek(anchorDt);
+    const kw = getISOWeekNumber(monday);
+    const months = ["Jänner", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+    document.getElementById("weekTitle").textContent = `${months[monday.getMonth()]} ${monday.getFullYear()} · KW ${kw}`;
+
+    const dows = ["MO.", "DI.", "MI.", "DO.", "FR.", "SA.", "SO."];
+    const todayStr = getTodayStr();
+
+    let stripHtml = `<div class="kw-cell">W<br>${kw}</div>`;
+    for (let i = 0; i < 7; i++) {
+      const dObj = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      const iso = formatIsoDate(dObj);
+      const dayEvents = bookings
+        .filter(b =>
+          b.booking_date === iso &&
+          (activeFilterPitch === "ALL" || b.pitch === activeFilterPitch) &&
+          (activeFilterCoach === "ALL" || getCreatorName(b) === activeFilterCoach)
+        )
+        .sort((a, b) => (a.start_time || "").localeCompare(b.start_time || ""));
+
+      const isSel = iso === selectedStr;
+      const isToday = iso === todayStr;
+
+      const barsHtml = dayEvents.slice(0, 3).map(ev => {
+        const bg = getTeamColor(ev.team);
+        const icon = ev.booking_type === "match" ? "⚽" : "🏃";
+        return `<div class="mini-event-bar" style="background:${bg};">${icon} ${escapeHtml(ev.team)}</div>`;
+      }).join("");
+
+      const moreHtml = dayEvents.length > 3
+        ? `<div style="font-size:0.62rem; font-weight:700; opacity:0.8;">+${dayEvents.length - 3} mehr</div>`
+        : "";
+
+      stripHtml += `
+        <div class="day-col ${isSel ? "selected" : ""} ${isToday ? "today" : ""}" onclick="selectDayFromStrip('${iso}')">
+          <span class="day-dow">${dows[i]}</span>
+          <span class="day-num">${dObj.getDate()}</span>
+          ${barsHtml}
+          ${moreHtml}
+        </div>
+      `;
+    }
+    document.getElementById("weekStrip").innerHTML = stripHtml;
+
+    document.getElementById("timelineDateLabel").textContent = formatDateDE(selectedStr);
+    const dayItems = bookings
+      .filter(b =>
+        b.booking_date === selectedStr &&
+        (activeFilterPitch === "ALL" || b.pitch === activeFilterPitch) &&
+        (activeFilterCoach === "ALL" || getCreatorName(b) === activeFilterCoach)
+      )
+      .sort((a, b) => (a.start_time || "").localeCompare(b.start_time || ""));
+
+    let tlHtml = "";
+    for (let h = 7; h <= 22; h++) {
+      const hourLabel = `${String(h).padStart(2, "0")}:00`;
+      const slotStartMin = h * 60;
+      const slotEndMin = (h + 1) * 60;
+
+      const hits = dayItems.filter(item => {
+        const s = timeToMin(item.start_time);
+        const e = timeToMin(item.end_time);
+        if (s === null || e === null) return false;
+        return s < slotEndMin && e > slotStartMin;
+      });
+
+      const blocksHtml = hits.map(item => {
+        const bg = getTeamColor(item.team);
+        const isMatch = item.booking_type === "match";
+        const creator = getCreatorName(item);
+        return `
+          <span class="time-block ${isMatch ? "match-block" : ""}" style="background:${bg};">
+            ${isMatch ? "⚽" : "🏃"} ${escapeHtml(item.team)} (${escapeHtml(item.start_time)}–${escapeHtml(item.end_time)}) · ${escapeHtml(item.pitch)} · 👤 ${escapeHtml(creator)}
+          </span>
+        `;
+      }).join("");
+
+      tlHtml += `
+        <div class="hour-row">
+          <div class="hour-label">${hourLabel}</div>
+          <div class="hour-slot">${blocksHtml}</div>
+        </div>
+      `;
+    }
+    document.getElementById("timelineGrid").innerHTML = tlHtml;
+  }
+
+  function loadSavedCoach() {
+    const savedName = localStorage.getItem("vp_loggedCoachName");
+    if (!savedName) return null;
+    return COACH_ACCOUNTS.find(c => c.name === savedName) || null;
+  }
+
+  function loginCoach() {
+    const selName = document.getElementById("loginCoachSelect").value;
+    const enteredPin = document.getElementById("loginPinInput").value.trim();
+    const acc = COACH_ACCOUNTS.find(c => c.name === selName);
+
+    if (!acc) {
+      showBanner("err", "⚠️ Bitte zuerst einen Trainer auswählen.");
+      return;
+    }
+    if (enteredPin !== acc.pin) {
+      showBanner("err", "❌ Falsches Passwort für diesen Trainer.");
+      return;
+    }
+
+    currentCoach = acc;
+    localStorage.setItem("vp_loggedCoachName", acc.name);
+    showBanner("ok", `🔓 Angemeldet als <strong>${escapeHtml(acc.name)}</strong>.`);
+    renderAll();
+  }
+
+  function logoutCoach() {
+    currentCoach = null;
+    localStorage.removeItem("vp_loggedCoachName");
+    showBanner("ok", "🔒 Abgemeldet.");
+    renderAll();
+  }
+
+  function getAllowedTeamsForCoach(coach) {
+    if (!coach) return [];
+    if (coach.isAdmin || (Array.isArray(coach.teams) && coach.teams.includes("ALL"))) {
+      return [...ALL_TEAMS];
+    }
+    return ALL_TEAMS.filter(t => coach.teams.includes(t));
+  }
+
+  function canManageBooking(booking) {
+    if (!currentCoach) return false;
+    if (currentCoach.isAdmin) return true;
+    if (booking.created_by_coach && booking.created_by_coach === currentCoach.name) return true;
+    const allowed = getAllowedTeamsForCoach(currentCoach);
+    return allowed.includes(booking.team);
+  }
+
+  function renderAuthCard() {
+    const card = document.getElementById("authCard");
+    if (!currentCoach) {
+      card.innerHTML = `
+        <div style="font-weight:700; font-size:0.95rem; margin-bottom:8px; color:var(--navy);">
+          🔑 Trainer-Anmeldung (eigenes Passwort & eigene Mannschaft)
+        </div>
+        <div class="login-row">
+          <select id="loginCoachSelect">
+            ${COACH_ACCOUNTS.map(c => `<option value="${escapeAttr(c.name)}">${escapeHtml(c.name)}</option>`).join("")}
+          </select>
+          <input type="password" id="loginPinInput" placeholder="Passwort eingeben" onkeydown="if(event.key==='Enter') loginCoach()" />
+          <button class="btn btn-primary" onclick="loginCoach()">Anmelden</button>
+        </div>
+      `;
+    } else {
+      const allowed = getAllowedTeamsForCoach(currentCoach);
+      card.innerHTML = `
+        <div class="logged-in-bar">
+          <div>
+            🔓 Angemeldet als <strong>${escapeHtml(currentCoach.name)}</strong> ·
+            Freigeschaltete Mannschaft(en): <strong>${escapeHtml(allowed.join(", "))}</strong>
+          </div>
+          <button class="btn btn-sm" onclick="logoutCoach()">Abmelden</button>
+        </div>
+      `;
+    }
+
+    const teamSel = document.getElementById("teamSelect");
+    const allowedTeams = getAllowedTeamsForCoach(currentCoach);
+    const isFormEnabled = Boolean(currentCoach) && allowedTeams.length > 0;
+
+    document.getElementById("formLockNotice").style.display = isFormEnabled ? "none" : "block";
+    document.getElementById("saveBookingBtn").disabled = !isFormEnabled;
+    document.getElementById("pitchSelect").disabled = !isFormEnabled;
+    document.getElementById("typeSelect").disabled = !isFormEnabled;
+    document.getElementById("startInput").disabled = !isFormEnabled;
+    document.getElementById("endInput").disabled = !isFormEnabled;
+    document.getElementById("noteInput").disabled = !isFormEnabled;
+    document.getElementById("repeatWeeksInput").disabled = !isFormEnabled;
+    teamSel.disabled = !isFormEnabled;
+
+    if (!isFormEnabled) {
+      teamSel.innerHTML = `<option value="">-- Zuerst anmelden --</option>`;
+    } else {
+      teamSel.innerHTML = allowedTeams.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join("");
+    }
+  }
+
+  function timeToMin(t) {
+    if (!t || !t.includes(":")) return null;
+    const [h, m] = t.split(":").map(Number);
+    if (isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+  }
+
+  function minToTime(mins) {
+    const clamped = Math.max(0, Math.min(23 * 60 + 59, mins));
+    const h = String(Math.floor(clamped / 60)).padStart(2, "0");
+    const m = String(clamped % 60).padStart(2, "0");
+    return `${h}:${m}`;
+  }
+
+  function showBanner(type, html) {
+    const el = document.getElementById("feedbackBanner");
+    el.className = `status-banner ${type}`;
+    el.innerHTML = html;
+  }
+
+  async function sbReq(path, method = "GET", body = null, extraHeaders = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      method,
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        ...extraHeaders
+      },
+      body: body ? JSON.stringify(body) : null
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`HTTP ${res.status}: ${txt}`);
+    }
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+
+  async function syncBookings(manual = false) {
+    if (manual) document.getElementById("syncStatus").textContent = "Synchronisiere...";
+    try {
+      const rows = await sbReq("pitch_bookings?select=*&order=booking_date.asc,start_time.asc");
+      bookings = Array.isArray(rows) ? rows : [];
+      const nowStr = new Date().toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("syncStatus").textContent = `Live verbunden · ${nowStr} Uhr`;
+      renderAll();
+    } catch (err) {
+      document.getElementById("syncStatus").textContent = "Verbindungsfehler";
+      showBanner("err", `❌ Fehler beim Laden: ${escapeHtml(err.message)}`);
+    }
+  }
+
+  function isMainPitch(pitchName) {
+    return pitchName === "Hauptplatz Mooskirchen" || pitchName === "Hauptplatz Söding";
+  }
+
+  function validateBooking({ pitch, bookingType, team, bookingDate, startTime, endTime }, candidatePool = bookings, ignoreId = null) {
+    if (!currentCoach) {
+      return "Bitte zuerst mit deinem Trainer-Passwort anmelden.";
+    }
+    const allowedTeams = getAllowedTeamsForCoach(currentCoach);
+    if (!allowedTeams.includes(team)) {
+      return `Du bist als „${currentCoach.name}“ nur für ${allowedTeams.join(", ")} berechtigt und kannst „${team}“ nicht eintragen.`;
+    }
+
+    const sMin = timeToMin(startTime);
+    const eMin = timeToMin(endTime);
+
+    if (!pitch || !team || !bookingDate || sMin === null || eMin === null) {
+      return "Bitte Platz, Art, Mannschaft, Datum sowie Start- und Endzeit vollständig ausfüllen.";
+    }
+    if (eMin <= sMin) {
+      return "Die Endzeit muss nach der Startzeit liegen.";
+    }
+
+    if (isMainPitch(pitch) && bookingType === "training" && !KM_TEAMS.includes(team)) {
+      return `Auf dem ${pitch} darf beim Training nur die KM (KM 1 / KM2) trainieren. Bitte einen Trainingsplatz wählen.`;
+    }
+
+    const sameDayPitch = candidatePool.filter(b =>
+      b.id !== ignoreId &&
+      b.pitch === pitch &&
+      b.booking_date === bookingDate
+    );
+
+    if (bookingType === "match") {
+      const reqStart = sMin - MATCH_BUFFER_MINUTES;
+      const reqEnd = eMin + MATCH_BUFFER_MINUTES;
+
+      const conflict = sameDayPitch.find(b => {
+        const bStart = timeToMin(b.start_time);
+        const bEnd = timeToMin(b.end_time);
+        if (bStart === null || bEnd === null) return false;
+        return reqStart < bEnd && reqEnd > bStart;
+      });
+
+      if (conflict) {
+        return `Spiel nicht möglich: Auf „${pitch}“ gibt es am ${formatDateDE(bookingDate)} bereits „${conflict.team} (${conflict.booking_type === "match" ? "Spiel" : "Training"}, ${conflict.start_time}–${conflict.end_time})“. Zwischen Spielen müssen mindestens ${MATCH_BUFFER_MINUTES} Minuten Puffer liegen (frühestens ab ${minToTime(timeToMin(conflict.end_time) + MATCH_BUFFER_MINUTES)} Uhr oder bis ${minToTime(timeToMin(conflict.start_time) - MATCH_BUFFER_MINUTES)} Uhr).`;
+      }
+    }
+
+    if (bookingType === "training") {
+      const matchConflict = sameDayPitch.find(b => {
+        if (b.booking_type !== "match") return false;
+        const mStart = timeToMin(b.start_time) - MATCH_BUFFER_MINUTES;
+        const mEnd = timeToMin(b.end_time) + MATCH_BUFFER_MINUTES;
+        return sMin < mEnd && eMin > mStart;
+      });
+
+      if (matchConflict) {
+        return `Training nicht möglich: Wegen des Spiels „${matchConflict.team} (${matchConflict.start_time}–${matchConflict.end_time})“ gilt auf „${pitch}“ ein Puffer von ${MATCH_BUFFER_MINUTES} Minuten davor und danach.`;
+      }
+
+      for (let t = sMin; t < eMin; t++) {
+        const overlappingTrainings = sameDayPitch.filter(b => {
+          if (b.booking_type !== "training") return false;
+          const bStart = timeToMin(b.start_time);
+          const bEnd = timeToMin(b.end_time);
+          return bStart !== null && bEnd !== null && t >= bStart && t < bEnd;
+        });
+
+        if (overlappingTrainings.length >= MAX_SIMULTANEOUS_TRAINING) {
+          const names = overlappingTrainings.map(x => `${x.team} (${x.start_time}–${x.end_time})`).join(", ");
+          return `Platz voll: Auf „${pitch}“ trainieren um ${minToTime(t)} Uhr bereits ${MAX_SIMULTANEOUS_TRAINING} Mannschaften (${names}). Maximal ${MAX_SIMULTANEOUS_TRAINING} Trainings sind gleichzeitig erlaubt.`;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function buildSeriesDates(startDateStr, weeksCount, selectedDowNums) {
+    const startDt = parseLocalDate(startDateStr);
+    const weeks = Math.max(1, Math.min(52, parseInt(weeksCount, 10) || 1));
+
+    if (weeks === 1 && selectedDowNums.length === 0) {
+      return [formatIsoDate(startDt)];
+    }
+
+    const targetDows = selectedDowNums.length > 0 ? selectedDowNums : [startDt.getDay()];
+    const dates = [];
+    const totalDays = weeks * 7;
+
+    for (let offset = 0; offset < totalDays; offset++) {
+      const dObj = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate() + offset);
+      if (targetDows.includes(dObj.getDay())) {
+        dates.push(formatIsoDate(dObj));
+      }
+    }
+    return [...new Set(dates)].sort();
+  }
+
+  async function saveBooking() {
+    const pitch = document.getElementById("pitchSelect").value;
+    const bookingType = document.getElementById("typeSelect").value;
+    const team = document.getElementById("teamSelect").value;
+    const bookingDate = document.getElementById("dateInput").value;
+    const startTime = document.getElementById("startInput").value;
+    const endTime = document.getElementById("endInput").value;
+    const note = document.getElementById("noteInput").value.trim();
+    const weeks = document.getElementById("repeatWeeksInput").value;
+
+    const checkedDows = [...document.querySelectorAll("#dowChecks input[type='checkbox']:checked")]
+      .map(cb => Number(cb.value));
+
+    if (!bookingDate) {
+      showBanner("err", "⚠️ Bitte ein Startdatum wählen.");
+      return;
+    }
+
+    const targetDates = buildSeriesDates(bookingDate, weeks, checkedDows);
+    const workingPool = [...bookings];
+    const toInsert = [];
+    const conflicts = [];
+
+    for (const dStr of targetDates) {
+      const errMsg = validateBooking(
+        { pitch, bookingType, team, bookingDate: dStr, startTime, endTime },
+        workingPool
+      );
+      if (errMsg) {
+        conflicts.push(`${formatDateDE(dStr)}: ${errMsg}`);
+      } else {
+        const row = {
+          id: "pb_" + Date.now() + "_" + dStr.replace(/-/g, "") + "_" + Math.random().toString(36).slice(2, 6),
+          pitch,
+          booking_type: bookingType,
+          team,
+          booking_date: dStr,
+          start_time: startTime,
+          end_time: endTime,
+          coach_name: currentCoach.name,
+          created_by_coach: currentCoach.name,
+          note
+        };
+        toInsert.push(row);
+        workingPool.push(row);
+      }
+    }
+
+    if (toInsert.length === 0) {
+      showBanner(
+        "err",
+        `⚠️ Kein Termin eingetragen (${conflicts.length} Konflikt${conflicts.length === 1 ? "" : "e"}):` +
+        `<ul class="conflict-list">${conflicts.map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul>`
+      );
+      return;
+    }
+
+    try {
+      await sbReq("pitch_bookings", "POST", toInsert, { Prefer: "return=minimal" });
+      bookings.push(...toInsert);
+      document.getElementById("noteInput").value = "";
+
+      if (conflicts.length > 0) {
+        showBanner(
+          "warn",
+          `⚠️ <strong>${toInsert.length}</strong> Termin(e) eingetragen (Ersteller: <strong>${escapeHtml(currentCoach.name)}</strong>), aber <strong>${conflicts.length}</strong> wegen Platzregel übersprungen:` +
+          `<ul class="conflict-list">${conflicts.map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul>`
+        );
+      } else {
+        showBanner(
+          "ok",
+          `✅ <strong>${toInsert.length}</strong> ${bookingType === "match" ? "Spiel(e)" : "Training(s)"} für <strong>${escapeHtml(team)}</strong> eingetragen von <strong>${escapeHtml(currentCoach.name)}</strong> auf <strong>${escapeHtml(pitch)}</strong> (${escapeHtml(startTime)}–${escapeHtml(endTime)}).`
+        );
+      }
+      renderAll();
+    } catch (err) {
+      showBanner("err", `❌ Speichern fehlgeschlagen: ${escapeHtml(err.message)}`);
+    }
+  }
+
+  async function deleteBooking(id) {
+    const item = bookings.find(b => b.id === id);
+    if (!item) return;
+    if (!canManageBooking(item)) {
+      alert("Du darfst nur Einträge deiner eigenen Mannschaft löschen.");
+      return;
+    }
+    if (!confirm("Diesen Eintrag wirklich löschen?")) return;
+    try {
+      await sbReq(`pitch_bookings?id=eq.${encodeURIComponent(id)}`, "DELETE", null, { Prefer: "return=minimal" });
+      bookings = bookings.filter(b => b.id !== id);
+      showBanner("ok", "🗑️ Eintrag gelöscht.");
+      renderAll();
+    } catch (err) {
+      showBanner("err", `❌ Löschen fehlgeschlagen: ${escapeHtml(err.message)}`);
+    }
+  }
+
+  function renderDayOverview() {
+    const dateStr = document.getElementById("dateInput").value || getTodayStr();
+    document.getElementById("overviewDateLabel").textContent = formatDateDE(dateStr);
+
+    const grid = document.getElementById("pitchStatusGrid");
+    grid.innerHTML = PITCHES.map(p => {
+      const dayItems = bookings
+        .filter(b => b.pitch === p.name && b.booking_date === dateStr)
+        .sort((a, b) => (a.start_time || "").localeCompare(b.start_time || ""));
+
+      const ruleText = p.isMain
+        ? "Hauptplatz: Training nur KM, Spiele ±30 Min. Puffer"
+        : "Trainingsplatz: max. 3 Trainings, Spiele ±30 Min.";
+
+      return `
+        <div class="pitch-box">
+          <div class="pitch-box-title">${escapeHtml(p.name)}</div>
+          <div class="pitch-box-sub">${escapeHtml(ruleText)}</div>
+          ${dayItems.length === 0
+            ? `<div class="slot-line" style="color:var(--primary-hover); font-weight:600;">✓ Ganzen Tag frei</div>`
+            : dayItems.map(item => {
+                const icon = item.booking_type === "match" ? "⚽" : "🏃";
+                const col = getTeamColor(item.team);
+                const creator = getCreatorName(item);
+                const extra = item.booking_type === "match"
+                  ? ` · gesperrt ${minToTime(timeToMin(item.start_time) - 30)}–${minToTime(timeToMin(item.end_time) + 30)}`
+                  : "";
+                return `
+                  <div class="slot-line" style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                    <span>${icon} <strong>${escapeHtml(item.start_time)}–${escapeHtml(item.end_time)}</strong></span>
+                    <span class="team-pill" style="background:${col}; padding:1px 7px; font-size:0.72rem;">${escapeHtml(item.team)}</span>
+                    <span style="font-size:0.74rem; color:var(--muted);">· 👤 ${escapeHtml(creator)}${escapeHtml(extra)}</span>
+                  </div>
+                `;
+              }).join("")
+          }
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderDayViews() {
+    renderWeekAndTimeline();
+    renderDayOverview();
+  }
+
+  function renderCoachFilter() {
+    const sel = document.getElementById("coachFilterSelect");
+    const knownCreators = [...new Set([
+      ...COACH_ACCOUNTS.map(c => c.name),
+      ...bookings.map(b => getCreatorName(b))
+    ])].sort((a, b) => a.localeCompare(b, "de"));
+
+    sel.innerHTML = `<option value="ALL">Alle Trainer (Ersteller)</option>` +
+      knownCreators.map(name => `<option value="${escapeAttr(name)}" ${name === activeFilterCoach ? "selected" : ""}>👤 ${escapeHtml(name)}</option>`).join("");
+  }
+
+  function setFilterCoach(coachName) {
+    activeFilterCoach = coachName;
+    renderWeekAndTimeline();
+    renderBookingsList();
+  }
+
+  function renderFilterChips() {
+    const wrap = document.getElementById("pitchFilterChips");
+    const options = ["ALL", ...PITCHES.map(p => p.name)];
+    wrap.innerHTML = options.map(opt => {
+      const label = opt === "ALL" ? "Alle Plätze" : opt;
+      return `<button class="pitch-chip ${activeFilterPitch === opt ? "active" : ""}" onclick="setFilterPitch('${escapeAttr(opt)}')">${escapeHtml(label)}</button>`;
+    }).join("");
+  }
+
+  function setFilterPitch(pitch) {
+    activeFilterPitch = pitch;
+    renderFilterChips();
+    renderWeekAndTimeline();
+    renderBookingsList();
+  }
+
+  function renderBookingsList() {
+    const listEl = document.getElementById("bookingsList");
+    const today = getTodayStr();
+
+    let items = bookings.filter(b => !b.booking_date || b.booking_date >= today);
+    if (activeFilterPitch !== "ALL") {
+      items = items.filter(b => b.pitch === activeFilterPitch);
+    }
+    if (activeFilterCoach !== "ALL") {
+      items = items.filter(b => getCreatorName(b) === activeFilterCoach);
+    }
+
+    items.sort((a, b) => ((a.booking_date || "") + (a.start_time || "")).localeCompare((b.booking_date || "") + (b.start_time || "")));
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--muted); text-align:center; padding:12px;">Keine anstehenden Belegungen für diesen Filter.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map(b => {
+      const isMatch = b.booking_type === "match";
+      const allowDel = canManageBooking(b);
+      const teamColor = getTeamColor(b.team);
+      const creator = getCreatorName(b);
+      return `
+        <div class="booking-item" style="border-left-color:${teamColor};">
+          <div class="booking-top">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <span class="badge team-colored" style="background:${teamColor};">${escapeHtml(b.team)}</span>
+              <span class="badge ${isMatch ? "match" : "training"}">${isMatch ? "⚽ Spiel" : "🏃 Training"}</span>
+              <span class="badge pitch">${escapeHtml(b.pitch)}</span>
+              <span class="badge creator">👤 Eingetragen von: ${escapeHtml(creator)}</span>
+            </div>
+            ${allowDel ? `<button class="btn btn-sm" style="color:var(--cancel);" onclick="deleteBooking('${escapeAttr(b.id)}')">🗑️ Löschen</button>` : ""}
+          </div>
+          <div class="booking-title">${escapeHtml(b.team)} – ${isMatch ? "Spiel" : "Training"}</div>
+          <div class="booking-meta">
+            <span>📅 <strong>${escapeHtml(formatDateDE(b.booking_date))}</strong></span>
+            <span>⏰ ${escapeHtml(b.start_time)} – ${escapeHtml(b.end_time)} Uhr</span>
+            <span>👤 Ersteller: <strong>${escapeHtml(creator)}</strong></span>
+          </div>
+          ${b.note ? `<div style="font-size:0.84rem; margin-top:6px; color:var(--text);">📝 ${escapeHtml(b.note)}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function formatDateDE(dateStr) {
+    const parts = (dateStr || "").split("-");
+    if (parts.length !== 3) return dateStr || "";
+    const [y, m, d] = parts;
+    const dt = new Date(Number(y), Number(m) - 1, Number(d));
+    const days = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    return `${days[dt.getDay()]}, ${d}.${m}.${y}`;
+  }
+
+  function renderAll() {
+    renderAuthCard();
+    renderTeamLegend();
+    renderCoachFilter();
+    renderDayViews();
+    renderFilterChips();
+    renderBookingsList();
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/'/g, "&#39;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  const todayIso = getTodayStr();
+  document.getElementById("dateInput").value = todayIso;
+  weekAnchorDate = parseLocalDate(todayIso);
+  currentCoach = loadSavedCoach();
+
+  renderAll();
+  syncBookings(true);
+  setInterval(() => {
+    if (!document.hidden) syncBookings(false);
+  }, 15000);
+</script>
+</body>
+</html>
